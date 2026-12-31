@@ -26,7 +26,8 @@
         .tool-btn.active { background: #2962ff; color: #ffffff; }
 
         /* Chart Canvas Container */
-        .chart-container { flex: 1; position: relative; width: 100%; height: 100%; }
+        .chart-container { flex: 1; position: relative; width: 100%; height: 100%; cursor: grab; }
+        .chart-container:active { cursor: grabbing; }
         canvas { display: block; width: 100%; height: 100%; }
 
         /* Price Scale on Right */
@@ -61,7 +62,7 @@
                 <button class="tool-btn" onclick="setTimeframe('H1')">H1</button>
                 <button class="tool-btn" onclick="toggleFib(this)" id="fib-btn">Fibonacci</button>
             </div>
-            <div class="chart-container">
+            <div class="chart-container" id="chartContainer">
                 <canvas id="chartCanvas"></canvas>
                 <div class="price-scale" id="priceScale"></div>
             </div>
@@ -80,7 +81,7 @@
                 </div>
                 <div class="news-item impact-medium">
                     <div class="news-title">ดัชนีความเชื่อมั่นผู้บริโภคจาก CB</div>
-                    <div class="news-meta">22:00 น. | ผลกระทบ: กลาง</div>
+                    <div class="news-meta">22:200 น. | ผลกระทบ: กลาง</div>
                 </div>
             </div>
         </div>
@@ -90,15 +91,22 @@
         const canvas = document.getElementById('chartCanvas');
         const ctx = canvas.getContext('2d');
         const priceScaleEl = document.getElementById('priceScale');
+        const container = document.getElementById('chartContainer');
+        
         let candles = [];
         let currentPrice = 3600.50;
         let volatility = 0.8;
         let showFib = false;
         let currentTF = 'M1';
+        
+        // Pan & Scroll State
+        let offset = 0;
+        let isDragging = false;
+        let startX = 0;
 
         function resize() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight - 44;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
             drawChart();
         }
         window.addEventListener('resize', resize);
@@ -121,6 +129,7 @@
             document.querySelectorAll('.tool-btn:not(#fib-btn)').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
             currentTF = tf;
+            offset = 0;
             if (tf === 'M1') volatility = 0.5;
             else if (tf === 'M5') volatility = 1.2;
             else if (tf === 'H1') volatility = 2.5;
@@ -136,7 +145,7 @@
         function generateData() {
             candles = [];
             let price = currentPrice - 30;
-            const count = Math.floor(canvas.width / 14);
+            const count = 200; // Generate 200 historical candles
             for (let i = 0; i < count; i++) {
                 const open = price;
                 const close = open + (Math.random() - 0.48) * volatility;
@@ -160,7 +169,7 @@
             ctx.strokeStyle = '#2a2e39';
             ctx.lineWidth = 1;
             for (let x = 0; x < canvas.width; x += 50) {
-                ctx.beginPath();moveTo(x, 0);ctx.lineTo(x, canvas.height);ctx.stroke();
+                ctx.beginPath();ctx.moveTo(x, 0);ctx.lineTo(x, canvas.height);ctx.stroke();
             }
             for (let y = 0; y < canvas.height; y += 40) {
                 ctx.beginPath();ctx.moveTo(0, y);ctx.lineTo(canvas.width, y);ctx.stroke();
@@ -168,17 +177,31 @@
 
             if (candles.length === 0) return;
 
+            const visibleCandles = 40;
+            const candleWidth = 14;
+            const spacing = 4;
+            const step = candleWidth + spacing;
+            
+            // Limit pan offset
+            const maxOffset = Math.max(0, candles.length - visibleCandles);
+            offset = Math.max(0, Math.min(offset, maxOffset));
+
+            const startIdx = Math.floor(offset);
+            const endIdx = Math.min(candles.length, startIdx + visibleCandles + 1);
+
             let minPrice = Infinity;
             let maxPrice = -Infinity;
-            candles.forEach(c => {
-                if (c.low < minPrice) minPrice = c.low;
-                if (c.high > maxPrice) maxPrice = c.high;
-            });
+            for (let i = startIdx; i < endIdx; i++) {
+                if (candles[i].low < minPrice) minPrice = candles[i].low;
+                if (candles[i].high > maxPrice) maxPrice = candles[i].high;
+            }
 
-            const padding = 20;
-            const candleWidth = 8;
-            candles.forEach((c, index) => {
-                const x = padding + index * 14;
+            // Draw Candles
+            for (let i = startIdx; i < endIdx; i++) {
+                const c = candles[i];
+                const indexInView = i - offset;
+                const x = indexInView * step + 20;
+                
                 const openY = priceToY(c.open, minPrice, maxPrice, canvas.height);
                 const closeY = priceToY(c.close, minPrice, maxPrice, canvas.height);
                 const highY = priceToY(c.high, minPrice, maxPrice, canvas.height);
@@ -194,7 +217,7 @@
                 const bodyTop = Math.min(openY, closeY);
                 const bodyHeight = Math.max(Math.abs(closeY - openY), 1);
                 ctx.fillRect(x, bodyTop, candleWidth, bodyHeight);
-            });
+            }
 
             // Draw Fibonacci
             if (showFib) {
@@ -208,14 +231,17 @@
                 ctx.setLineDash([]);
             }
 
-            // Real-time price tag
-            const lastCandle = candles[candles.length - 1];
-            const lastY = priceToY(lastCandle.close, minPrice, maxPrice, canvas.height);
-            ctx.fillStyle = '#2962ff';
-            ctx.fillRect(canvas.width - 60, lastY - 10, 60, 20);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '11px monospace';
-            ctx.fillText(lastCandle.close.toFixed(2), canvas.width - 55, lastY + 3);
+            // Real-time price tag (on the latest candle)
+            const latestCandle = candles[candles.length - 1];
+            const latestX = (candles.length - 1 - offset) * step + 20;
+            if (latestX >= 0 && latestX < canvas.width) {
+                const latestY = priceToY(latestCandle.close, minPrice, maxPrice, canvas.height);
+                ctx.fillStyle = '#2962ff';
+                ctx.fillRect(canvas.width - 60, latestY - 10, 60, 20);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '11px monospace';
+                ctx.fillText(latestCandle.close.toFixed(2), canvas.width - 55, latestY + 3);
+            }
 
             // Update Price Scale
             priceScaleEl.innerHTML = '';
@@ -230,6 +256,27 @@
                 priceScaleEl.appendChild(div);
             }
         }
+
+        // Pan Controls (Mouse & Touch)
+        container.addEventListener('mousedown', (e) => { isDragging = true; startX = e.clientX; });
+        window.addEventListener('mouseup', () => isDragging = false);
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const dx = startX - e.clientX;
+            offset += dx / 18;
+            startX = e.clientX;
+            drawChart();
+        });
+
+        container.addEventListener('touchstart', (e) => { isDragging = true; startX = e.touches[0].clientX; });
+        container.addEventListener('touchend', () => isDragging = false);
+        container.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const dx = startX - e.touches[0].clientX;
+            offset += dx / 18;
+            startX = e.touches[0].clientX;
+            drawChart();
+        });
 
         // Live Market Simulation
         setInterval(() => {
