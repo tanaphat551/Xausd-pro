@@ -81,7 +81,7 @@
                 </div>
                 <div class="news-item impact-medium">
                     <div class="news-title">ดัชนีความเชื่อมั่นผู้บริโภคจาก CB</div>
-                    <div class="news-meta">22:200 น. | ผลกระทบ: กลาง</div>
+                    <div class="news-meta">22:00 น. | ผลกระทบ: กลาง</div>
                 </div>
             </div>
         </div>
@@ -196,6 +196,21 @@
                 if (candles[i].high > maxPrice) maxPrice = candles[i].high;
             }
 
+            // Calculate SMA (14 periods)
+            const smaPeriod = 14;
+            const smaPoints = [];
+            for (let i = 0; i < candles.length; i++) {
+                if (i >= smaPeriod - 1) {
+                    let sum = 0;
+                    for (let j = 0; j < smaPeriod; j++) {
+                        sum += candles[i - j].close;
+                    }
+                    smaPoints.push(sum / smaPeriod);
+                } else {
+                    smaPoints.push(null);
+                }
+            }
+
             // Draw Candles
             for (let i = startIdx; i < endIdx; i++) {
                 const c = candles[i];
@@ -218,6 +233,25 @@
                 const bodyHeight = Math.max(Math.abs(closeY - openY), 1);
                 ctx.fillRect(x, bodyTop, candleWidth, bodyHeight);
             }
+
+            // Draw SMA Line
+            ctx.beginPath();
+            ctx.strokeStyle = '#e91e63';
+            ctx.lineWidth = 2;
+            let first = true;
+            for (let i = startIdx; i < endIdx; i++) {
+                if (smaPoints[i] === null) continue;
+                const indexInView = i - offset;
+                const x = indexInView * step + 20 + candleWidth / 2;
+                const y = priceToY(smaPoints[i], minPrice, maxPrice, canvas.height);
+                if (first) {
+                    ctx.moveTo(x, y);
+                    first = false;
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.stroke();
 
             // Draw Fibonacci
             if (showFib) {
