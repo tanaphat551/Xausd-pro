@@ -33,14 +33,12 @@
         /* Price Scale on Right */
         .price-scale { position: absolute; right: 0; top: 0; bottom: 0; width: 60px; background: #131722; border-left: 1px solid #2a2e39; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 11px; color: #787b86; pointer-events: none; }
 
-        /* News Feed Styling */
-        .news-container { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; height: 100%; background: #131722; }
-        .news-item { background: #1e222d; padding: 12px; border-radius: 8px; border: 1px solid #2a2e39; }
-        .news-title { font-weight: 600; color: #ffffff; margin-bottom: 4px; font-size: 14px; }
-        .news-meta { font-size: 12px; color: #787b86; margin-bottom: 6px; }
-        .impact-high { border-left: 4px solid #ef5350; }
-        .impact-medium { border-left: 4px solid #ff9800; }
-        .impact-low { border-left: 4px solid #2962ff; }
+        /* News Link Styling */
+        .news-container { padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; background: #131722; gap: 16px; text-align: center; }
+        .news-card { background: #1e222d; padding: 24px; border-radius: 8px; border: 1px solid #2a2e39; max-width: 400px; width: 100%; }
+        .news-title { font-weight: 600; color: #ffffff; margin-bottom: 8px; font-size: 16px; }
+        .news-desc { color: #787b86; font-size: 13px; margin-bottom: 20px; }
+        .ff-btn { display: inline-block; background-color: #2962ff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600; font-size: 14px; }
     </style>
 </head>
 <body>
@@ -71,17 +69,10 @@
         <!-- News Tab -->
         <div id="news-tab" class="tab-content">
             <div class="news-container">
-                <div class="news-item impact-high">
-                    <div class="news-title">รายงานดัชนีราคาการใช้จ่ายด้านการบริโภคส่วนบุคคล (PCE) สหรัฐฯ</div>
-                    <div class="news-meta">20:30 น. | ผลกระทบ: สูง</div>
-                </div>
-                <div class="news-item impact-high">
-                    <div class="news-title">ถ้อยแถลงประธานธนาคารกลางสหรัฐฯ (Fed Chair Powell Speaks)</div>
-                    <div class="news-meta">21:00 น. | ผลกระทบ: สูง</div>
-                </div>
-                <div class="news-item impact-medium">
-                    <div class="news-title">ดัชนีความเชื่อมั่นผู้บริโภคจาก CB</div>
-                    <div class="news-meta">22:00 น. | ผลกระทบ: กลาง</div>
+                <div class="news-card">
+                    <div class="news-title">ปฏิทินเศรษฐกิจจริง (Forex Factory)</div>
+                    <div class="news-desc">ติดตามข่าวสารและผลกระทบของตัวเลขเศรษฐกิจแบบเรียลไทม์จากแหล่งข้อมูลระดับโลก</div>
+                    <a href="https://www.forexfactory.com/calendar" target="_blank" class="ff-btn">เปิดปฏิทิน Forex Factory</a>
                 </div>
             </div>
         </div>
@@ -145,7 +136,7 @@
         function generateData() {
             candles = [];
             let price = currentPrice - 30;
-            const count = 200; // Generate 200 historical candles
+            const count = 200;
             for (let i = 0; i < count; i++) {
                 const open = price;
                 const close = open + (Math.random() - 0.48) * volatility;
@@ -303,8 +294,8 @@
         });
 
         container.addEventListener('touchstart', (e) => { isDragging = true; startX = e.touches[0].clientX; });
-        container.addEventListener('touchend', () => isDragging = false);
-        container.addEventListener('touchmove', (e) => {
+        window.addEventListener('touchend', () => isDragging = false);
+        window.addEventListener('touchmove', (e) => {
             if (!isDragging) return;
             const dx = startX - e.touches[0].clientX;
             offset += dx / 18;
