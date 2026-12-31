@@ -2,32 +2,44 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>XAUUSD Pro Terminal</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background-color: #0d1117; color: #e6edf3; font-family: sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        header { background-color: #161b22; display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #30363d; }
-        .tabs { display: flex; gap: 8px; }
-        .tab-btn { background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 8px 16px; border-radius: 4px; cursor: pointer; }
-        .tab-btn.active { background: #d29922; border-color: #d29922; color: #000; font-weight: bold; }
-        .brand { font-weight: bold; color: #d29922; font-size: 1.2rem; }
-        .content-area { flex: 1; display: flex; flex-direction: column; position: relative; }
+        body { background-color: #131722; color: #d1d4dc; font-family: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, sans-serif; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        
+        /* Top Navigation */
+        header { background-color: #1e222d; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid #2a2e39; }
+        .tabs { display: flex; gap: 4px; }
+        .tab-btn { background: transparent; border: none; color: #787b86; padding: 6px 12px; font-weight: 600; cursor: pointer; border-radius: 4px; font-size: 13px; }
+        .tab-btn.active { color: #2962ff; background: rgba(41, 98, 255, 0.12); }
+        .brand { font-weight: 700; color: #f0b90b; font-size: 15px; letter-spacing: 0.5px; }
+
+        /* Main Content Area */
+        .content-area { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
         .tab-content { display: none; height: 100%; width: 100%; }
-        .tab-content.active { display: block; }
-        .chart-container { flex: 1; height: 100%; width: 100%; position: relative; display: flex; }
+        .tab-content.active { display: flex; flex-direction: column; }
+
+        /* Chart Toolbar */
+        .controls { position: absolute; top: 12px; left: 12px; z-index: 10; display: flex; gap: 6px; background: rgba(30, 34, 45, 0.85); padding: 6px; border-radius: 6px; backdrop-filter: blur(4px); border: 1px solid #2a2e39; }
+        .tool-btn { background: #2a2e39; border: none; color: #d1d4dc; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; cursor: pointer; }
+        .tool-btn.active { background: #2962ff; color: #ffffff; }
+
+        /* Chart Canvas Container */
+        .chart-container { flex: 1; position: relative; width: 100%; height: 100%; }
         canvas { display: block; width: 100%; height: 100%; }
-        .controls { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; z-index: 10; }
-        .tool-btn { background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
-        .tool-btn.active { border-color: #d29922; color: #d29922; }
-        .price-scale { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.8); padding: 10px; font-family: monospace; font-size: 0.9rem; pointer-events: none; border: 1px solid #30363d; }
-        .news-container { padding: 16px; overflow-y: auto; height: 100%; }
-        .news-item { background: #161b22; border: 1px solid #30363d; padding: 16px; margin-bottom: 12px; border-radius: 8px; }
-        .news-title { font-weight: bold; margin-bottom: 4px; color: #f0f6fc; }
-        .news-meta { font-size: 0.85rem; color: #8b949e; }
-        .impact-high { border-left: 4px solid #f85149; }
-        .impact-medium { border-left: 4px solid #d29922; }
-        .impact-low { border-left: 4px solid #238636; }
+
+        /* Price Scale on Right */
+        .price-scale { position: absolute; right: 0; top: 0; bottom: 0; width: 60px; background: #131722; border-left: 1px solid #2a2e39; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 11px; color: #787b86; pointer-events: none; }
+
+        /* News Feed Styling */
+        .news-container { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; height: 100%; background: #131722; }
+        .news-item { background: #1e222d; padding: 12px; border-radius: 8px; border: 1px solid #2a2e39; }
+        .news-title { font-weight: 600; color: #ffffff; margin-bottom: 4px; font-size: 14px; }
+        .news-meta { font-size: 12px; color: #787b86; margin-bottom: 6px; }
+        .impact-high { border-left: 4px solid #ef5350; }
+        .impact-medium { border-left: 4px solid #ff9800; }
+        .impact-low { border-left: 4px solid #2962ff; }
     </style>
 </head>
 <body>
@@ -41,40 +53,52 @@
     </header>
 
     <div class="content-area">
+        <!-- Chart Tab -->
         <div id="chart-tab" class="tab-content active">
+            <div class="controls">
+                <button class="tool-btn active" onclick="setTimeframe('M1')">M1</button>
+                <button class="tool-btn" onclick="setTimeframe('M5')">M5</button>
+                <button class="tool-btn" onclick="setTimeframe('H1')">H1</button>
+                <button class="tool-btn" onclick="toggleFib(this)" id="fib-btn">Fibonacci</button>
+            </div>
             <div class="chart-container">
-                <div class="controls">
-                    <button class="tool-btn active" onclick="setTF('M1', this)">M1</button>
-                    <button class="tool-btn" onclick="setTF('M5', this)">M5</button>
-                    <button class="tool-btn" onclick="setTF('H1', this)">H1</button>
-                    <button class="tool-btn" onclick="setFib(this)">Fibonacci</button>
-                </div>
-                <div class="price-scale" id="price-scale">ราคา: --</div>
                 <canvas id="chartCanvas"></canvas>
+                <div class="price-scale" id="priceScale"></div>
             </div>
         </div>
 
+        <!-- News Tab -->
         <div id="news-tab" class="tab-content">
-            <div class="news-container" id="newsList"></div>
+            <div class="news-container">
+                <div class="news-item impact-high">
+                    <div class="news-title">รายงานดัชนีราคาการใช้จ่ายด้านการบริโภคส่วนบุคคล (PCE) สหรัฐฯ</div>
+                    <div class="news-meta">20:30 น. | ผลกระทบ: สูง</div>
+                </div>
+                <div class="news-item impact-high">
+                    <div class="news-title">ถ้อยแถลงประธานธนาคารกลางสหรัฐฯ (Fed Chair Powell Speaks)</div>
+                    <div class="news-meta">21:00 น. | ผลกระทบ: สูง</div>
+                </div>
+                <div class="news-item impact-medium">
+                    <div class="news-title">ดัชนีความเชื่อมั่นผู้บริโภคจาก CB</div>
+                    <div class="news-meta">22:00 น. | ผลกระทบ: กลาง</div>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
         const canvas = document.getElementById('chartCanvas');
         const ctx = canvas.getContext('2d');
-        const priceScaleEl = document.getElementById('price-scale');
-        
+        const priceScaleEl = document.getElementById('priceScale');
         let candles = [];
-        let price = 2650.00;
-        let volatility = 0.5;
+        let currentPrice = 3600.50;
+        let volatility = 0.8;
         let showFib = false;
         let currentTF = 'M1';
-        let fibLevels = [0, 0.236, 0.382, 0.5, 0.618, 1];
 
-        // ตั้งค่าขนาด Canvas
         function resize() {
             canvas.width = window.innerWidth;
-            canvas.height = canvas.parentElement.clientHeight;
+            canvas.height = window.innerHeight - 44;
             drawChart();
         }
         window.addEventListener('resize', resize);
@@ -82,164 +106,147 @@
         function switchTab(tabName) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            if(tabName === 'chart') {
-                document.querySelector('.tab-btn:nth-child(1)').classList.add('active');
+            
+            if (tabName === 'chart') {
+                document.querySelector('button[onclick="switchTab(\'chart\')"]').classList.add('active');
                 document.getElementById('chart-tab').classList.add('active');
                 drawChart();
             } else {
-                document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
+                document.querySelector('button[onclick="switchTab(\'news\')"]').classList.add('active');
                 document.getElementById('news-tab').classList.add('active');
             }
         }
 
-        function setTF(tf, el) {
-            document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
-            el.classList.add('active');
+        function setTimeframe(tf) {
+            document.querySelectorAll('.tool-btn:not(#fib-btn)').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
             currentTF = tf;
-            if(tf === 'M1') volatility = 0.5;
-            else if(tf === 'M5') volatility = 1.5;
-            else if(tf === 'H1') volatility = 5.0;
-            generateData(tf);
+            if (tf === 'M1') volatility = 0.5;
+            else if (tf === 'M5') volatility = 1.2;
+            else if (tf === 'H1') volatility = 2.5;
+            generateData();
         }
 
-        function setFib(el) {
+        function toggleFib(btn) {
             showFib = !showFib;
-            el.classList.toggle('active', showFib);
+            btn.classList.toggle('active', showFib);
             drawChart();
         }
 
-        function generateData(tf) {
+        function generateData() {
             candles = [];
-            let basePrice = 2650;
-            let time = Date.now() - 100 * 60 * 1000;
-            let step = 60 * 1000;
-            if(tf === 'M5') step = 5 * 60 * 1000;
-            if(tf === 'H1') step = 60 * 60 * 1000;
-
-            for(let i = 0; i < 100; i++) {
-                const vol = volatility * (Math.random() * 2 - 0.9);
+            let price = currentPrice - 30;
+            const count = Math.floor(canvas.width / 14);
+            for (let i = 0; i < count; i++) {
                 const open = price;
-                const close = Math.max(1000, price + vol);
+                const close = open + (Math.random() - 0.48) * volatility;
                 const high = Math.max(open, close) + Math.random() * volatility * 0.5;
                 const low = Math.min(open, close) - Math.random() * volatility * 0.5;
-                candles.push({ time, open, high, low, close });
                 price = close;
-                time += step;
+                candles.push({ open, high, low, close });
             }
-            drawChart();
+        }
+
+        function priceToY(price, min, max, height) {
+            return height - ((price - min) / (max - min || 1)) * (height - 40) - 20;
         }
 
         function drawChart() {
-            if(!document.getElementById('chart-tab').classList.contains('active')) return;
-            const width = canvas.width;
-            const height = canvas.height;
-            ctx.clearRect(0, 0, width, height);
+            if (document.getElementById('chart-tab').style.display === 'none' && !document.getElementById('chart-tab').classList.contains('active')) return;
 
-            const padding = 60;
-            const chartHeight = height - padding * 2;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            if(candles.length === 0) return;
+            // Draw Grid
+            ctx.strokeStyle = '#2a2e39';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < canvas.width; x += 50) {
+                ctx.beginPath();moveTo(x, 0);ctx.lineTo(x, canvas.height);ctx.stroke();
+            }
+            for (let y = 0; y < canvas.height; y += 40) {
+                ctx.beginPath();ctx.moveTo(0, y);ctx.lineTo(canvas.width, y);ctx.stroke();
+            }
+
+            if (candles.length === 0) return;
 
             let minPrice = Infinity;
             let maxPrice = -Infinity;
             candles.forEach(c => {
-                if(c.low < minPrice) minPrice = c.low;
-                if(c.high > maxPrice) maxPrice = c.high;
+                if (c.low < minPrice) minPrice = c.low;
+                if (c.high > maxPrice) maxPrice = c.high;
             });
 
-            const priceRange = maxPrice - minPrice || 1;
-            const candleWidth = (width - padding * 2) / candles.length;
+            const padding = 20;
+            const candleWidth = 8;
+            candles.forEach((c, index) => {
+                const x = padding + index * 14;
+                const openY = priceToY(c.open, minPrice, maxPrice, canvas.height);
+                const closeY = priceToY(c.close, minPrice, maxPrice, canvas.height);
+                const highY = priceToY(c.high, minPrice, maxPrice, canvas.height);
+                const lowY = priceToY(c.low, minPrice, maxPrice, canvas.height);
 
-            function priceToY(p) {
-                return padding + chartHeight - ((p - minPrice) / priceRange) * chartHeight;
-            }
-
-            // วาด Fibonacci
-            if(showFib && minPrice !== Infinity) {
-                const colors = ['#f85149', '#d29922', '#21262d', '#238636', '#58a6ff', '#f85149'];
-                fibLevels.forEach((level, index) => {
-                    const y = priceToY(maxPrice - level * priceRange);
-                    ctx.strokeStyle = colors[index];
-                    ctx.setLineDash([5, 5]);
-                    ctx.beginPath();
-                    ctx.moveTo(padding, y);
-                    ctx.lineTo(width - padding, y);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-                    
-                    ctx.fillStyle = colors[index];
-                    ctx.font = '10px monospace';
-                    ctx.fillText(`${level} (${(maxPrice - level * priceRange).toFixed(2)})`, padding + 10, y - 5);
-                });
-            }
-
-            // วาดแท่งเทียน
-            candles.forEach((c, i) => {
-                const x = padding + i * candleWidth;
-                const bodyPadding = Math.max(2, candleWidth * 0.2);
-                
-                ctx.strokeStyle = c.close >= c.open ? '#238636' : '#f85149';
-                ctx.fillStyle = ctx.strokeStyle;
+                ctx.strokeStyle = c.close >= c.open ? '#089981' : '#f23645';
+                ctx.fillStyle = c.close >= c.open ? '#089981' : '#f23645';
 
                 // Wick
-                ctx.lineWidth = 1.5;
-                ctx.beginPath();
-                ctx.moveTo(x + candleWidth / 2, priceToY(c.high));
-                ctx.lineTo(x + candleWidth / 2, priceToY(c.low));
-                ctx.stroke();
+                ctx.beginPath();ctx.moveTo(x + candleWidth/2, highY);ctx.lineTo(x + candleWidth/2, lowY);ctx.stroke();
 
                 // Body
-                const openY = priceToY(c.open);
-                const closeY = priceToY(c.close);
                 const bodyTop = Math.min(openY, closeY);
-                const bodyHeight = Math.max(2, Math.abs(closeY - openY));
-
-                ctx.fillRect(x + bodyPadding, bodyTop, candleWidth - bodyPadding * 2, bodyHeight);
+                const bodyHeight = Math.max(Math.abs(closeY - openY), 1);
+                ctx.fillRect(x, bodyTop, candleWidth, bodyHeight);
             });
 
-            // อัปเดตราคาล่าสุดที่มุมขวา
-            priceScaleEl.innerText = `ราคา: ${price.toFixed(2)}`;
+            // Draw Fibonacci
+            if (showFib) {
+                ctx.strokeStyle = '#ff9800';
+                ctx.setLineDash([5, 5]);
+                const fibLevels = [0, 0.382, 0.5, 0.618, 1];
+                fibLevels.forEach(lvl => {
+                    const y = priceToY(minPrice + (maxPrice - minPrice) * lvl, minPrice, maxPrice, canvas.height);
+                    ctx.beginPath();ctx.moveTo(0, y);ctx.lineTo(canvas.width, y);ctx.stroke();
+                });
+                ctx.setLineDash([]);
+            }
+
+            // Real-time price tag
+            const lastCandle = candles[candles.length - 1];
+            const lastY = priceToY(lastCandle.close, minPrice, maxPrice, canvas.height);
+            ctx.fillStyle = '#2962ff';
+            ctx.fillRect(canvas.width - 60, lastY - 10, 60, 20);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '11px monospace';
+            ctx.fillText(lastCandle.close.toFixed(2), canvas.width - 55, lastY + 3);
+
+            // Update Price Scale
+            priceScaleEl.innerHTML = '';
+            for (let i = 0; i <= 5; i++) {
+                const val = maxPrice - (maxPrice - minPrice) * (i / 5);
+                const y = (canvas.height / 5) * i;
+                const div = document.createElement('div');
+                div.style.position = 'absolute';
+                div.style.top = (y - 7) + 'px';
+                div.style.right = '8px';
+                div.innerText = val.toFixed(2);
+                priceScaleEl.appendChild(div);
+            }
         }
 
-        // ฟังก์ชันสุ่มราคาและอัปเดตกราฟ real-time
-        function startStreaming() {
-            setInterval(() => {
-                if(candles.length === 0) return;
-                
-                const lastCandle = candles[candles.length - 1];
-                const delta = (Math.random() - 0.49) * volatility;
-                
-                // อัปเดตราคา Close แท่งปัจจุบัน
-                price = Number((lastCandle.close + delta).toFixed(2));
-                lastCandle.close = price;
-                if(price > lastCandle.high) lastCandle.high = price;
-                if(price < lastCandle.low) lastCandle.low = price;
-
+        // Live Market Simulation
+        setInterval(() => {
+            if (candles.length > 0) {
+                const last = candles[candles.length - 1];
+                const delta = (Math.random() - 0.5) * volatility;
+                last.close += delta;
+                last.high = Math.max(last.high, last.close);
+                last.low = Math.min(last.low, last.close);
+                currentPrice = last.close;
                 drawChart();
-            }, 1000); // อัปเดตทุก 1 วินาที
-        }
+            }
+        }, 1000);
 
-        // ข่าวสาร
-        const news = [
-            { time: "19:30 น.", title: "Non-Farm Payrolls (NFP) สหรัฐฯ", impact: "impact-high" },
-            { time: "01:00 น.", title: "FOMC มีมติคงอัตราดอกเบี้ย พร้อมส่งสัญญาณนโยบายการเงิน", impact: "impact-high" },
-            { time: "19:30 น.", title: "ดัชนี CPI สหรัฐฯ ต่ำกว่าคาด หนุนราคาทองคำ", impact: "impact-medium" },
-            { time: "20:30 น.", title: "ยอดค้าปลีกสหรัฐฯ ออกมาดีกว่าที่คาด", impact: "impact-medium" },
-            { time: "22:00 น.", title: "ดัชนีความเชื่อมั่นผู้บริโภค", impact: "impact-low" }
-        ];
-
-        const list = document.getElementById('newsList');
-        list.innerHTML = news.map(n => `
-            <div class="news-item ${n.impact}">
-                <div class="news-title">${n.title}</div>
-                <div class="news-meta">เวลา: ${n.time}</div>
-            </div>
-        `).join('');
-
-        // เริ่มต้นทำงาน
+        // Initial Setup
+        generateData();
         resize();
-        generateData(currentTF);
-        startStreaming();
     </script>
 </body>
 </html>
