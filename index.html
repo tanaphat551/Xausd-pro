@@ -2,230 +2,302 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>XAUUSD Pro Terminal</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-  body { background-color: #0d1117; color: #f0f6fc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #161b22; position: relative; }
-  .tabs { display: flex; gap: 5px; }
-  .tab-btn { background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 5px 10px; cursor: pointer; border-radius: 6px; }
-  .tab-btn.active { background: #d29922; border-color: #d29922; color: #0d1117; font-weight: bold; }
-  .content-area { flex: 1; display: flex; height: 100%; overflow: hidden; }
-  .tab-content { display: none; height: 100%; width: 100%; }
-  .tab-content.active { display: block; }
-  #chart-container { width: 100%; height: 100%; position: relative; background: #0d1117; overflow: hidden; touch-action: none; }
-  canvas { display: block; width: 100%; height: 100%; }
-  .news-container { padding: 15px; overflow-y: auto; height: 100%; width: 350px; border-left: 1px solid #30363d; background: #161b22; }
-  .news-item { background: #21262d; border: 1px solid #30363d; padding: 12px; border-radius: 6px; margin-bottom: 10px; }
-  .news-title { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
-  .news-meta { font-size: 0.8rem; color: #8b949e; }
-  .impact-high { border-left-color: #d29922; }
-  .impact-medium { border-left-color: #388bfd; }
-  .border-left { border-left-style: solid; border-left-width: 4px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #0d1117; color: #f0f6fc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    header { background-color: #161b22; display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid #30363d; z-index: 10; }
+    .tabs { display: flex; gap: 10px; }
+    .tab-btn { background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; font-weight: 500; transition: all 0.2s; }
+    .tab-btn.active { background: #d29922; border-color: #d29922; color: #0d1117; font-weight: bold; }
+    .brand { font-weight: bold; color: #d29922; font-size: 1.1rem; letter-spacing: 0.5px; }
+    .content-area { flex: 1; display: flex; overflow: hidden; position: relative; }
+    .tab-content { display: none; height: 100%; width: 100%; position: absolute; }
+    .tab-content.active { display: block; }
+    #chart-container { flex: 1; height: 100%; width: 100%; background: #0d1117; position: relative; cursor: crosshair; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .controls { position: absolute; top: 15px; left: 15px; display: flex; gap: 8px; z-index: 5; background: rgba(13, 17, 23, 0.85); padding: 6px; border-radius: 6px; border: 1px solid #30363d; backdrop-filter: blur(4px); }
+    .tool-btn { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; font-weight: 500; }
+    .tool-btn.active { border-color: #d29922; color: #d29922; background: rgba(210, 153, 34, 0.1); }
+    .news-container { padding: 20px; overflow-y: auto; height: 100%; color: #c9d1d9; line-height: 1.6; }
+    .news-item { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+    .news-title { font-weight: bold; margin-bottom: 5px; font-size: 1.05rem; }
+    .news-meta { font-size: 0.85rem; color: #8b949e; }
+    .impact-high { border-left: 4px solid #da3633; }
+    .impact-medium { border-left: 4px solid #d29922; }
+    .impact-low { border-left: 4px solid #3fb950; }
+    .price-scale { position: absolute; top: 0; right: 0; bottom: 0; width: 70px; background: rgba(13, 17, 23, 0.9); border-left: 1px solid #30363d; display: flex; flex-direction: column; justify-content: space-between; padding: 40px 5px 20px; font-family: monospace; font-size: 0.75rem; color: #8b949e; pointer-events: none; z-index: 5; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="tabs">
-    <button class="tab-btn active" onclick="switchTab('chart')">กราฟ</button>
-    <button class="tab-btn" onclick="switchTab('news')">ข่าวสาร</button>
-  </div>
-  <div style="font-weight: bold; color: #d29922;">XAUUSD PRO</div>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('chart')">กราฟ</button>
+        <button class="tab-btn" onclick="switchTab('news')">ข่าวสาร</button>
+    </div>
+    <div class="brand">XAUUSD PRO</div>
 </header>
 
 <div class="content-area">
-  <div id="chart-container" class="tab-content active" oncontextmenu="return false;">
-    <div style="position: absolute; top: 10px; left: 10px; display: flex; gap: 5px; z-index: 10;">
-      <button class="tab-btn" onclick="setTF('M1')">M1</button>
-      <button class="tab-btn active" onclick="setTF('M5')">M5</button>
-      <button class="tab-btn" onclick="setTF('H1')">H1</button>
-      <button class="tab-btn" onclick="toggleFib()">Fibonacci</button>
+    <div id="chart-content" class="tab-content active">
+        <div class="controls">
+            <button class="tool-btn active" onclick="setTF('M1')">M1</button>
+            <button class="tool-btn" onclick="setTF('M5')">M5</button>
+            <button class="tool-btn" onclick="setTF('H1')">H1</button>
+            <button class="tool-btn" id="fib-btn" onclick="toggleFib()">Fibonacci</button>
+        </div>
+        <div id="chart-container">
+            <canvas id="chartCanvas"></canvas>
+            <div class="price-scale" id="priceScale"></div>
+        </div>
     </div>
-    <canvas id="chartCanvas"></canvas>
-  </div>
-  <div id="news-container" class="tab-content news-container"></div>
+
+    <div id="news-content" class="tab-content news-container">
+        <!-- News will be populated by JS -->
+    </div>
 </div>
 
 <script>
-const canvas = document.getElementById('chartCanvas');
-const ctx = canvas.getContext('2d');
-let showFib = false;
-let timeframe = 'M5';
+    const canvas = document.getElementById('chartCanvas');
+    const ctx = canvas.getContext('2d');
+    const priceScale = document.getElementById('priceScale');
+    let showFib = false;
+    let timeframe = 'M1';
 
-// Interactive state
-let scale = 1.0;
-let offsetX = 0;
-let isDragging = false;
-let startX = 0;
-let startOffset = 0;
+    // Interactive state
+    let scale = 1.0;
+    let offsetX = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startOffset = 0;
+    let initialPinchDist = 0;
 
-function resizeCanvas() {
-  const container = document.getElementById('chart-container');
-  canvas.width = container.clientWidth * window.devicePixelRatio;
-  canvas.height = container.clientHeight * window.devicePixelRatio;
-  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
-  drawChart();
-}
+    let basePrice = 3570;
+    let volatility = { 'M1': 0.3, 'M5': 1.0, 'H1': 3.5 };
+    let candles = [];
 
-window.addEventListener('resize', resizeCanvas);
+    function generateCandles() {
+        candles = [];
+        let date = new Date();
+        let current = basePrice;
+        const count = 100;
+        let v = volatility[timeframe];
 
-function setTF(tf) {
-  timeframe = tf;
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    if(['M1','M5','H1'].includes(b.innerText)) b.classList.toggle('active', b.innerText === tf);
-  });
-  drawChart();
-}
+        for (let i = 0; i < count; i++) {
+            let open = current;
+            let change = (Math.random() - 0.48) * (v * 2);
+            let close = open + change;
+            let high = Math.max(open, close) + Math.random() * (v * 1.2);
+            let low = Math.min(open, close) - Math.random() * (v * 1.2);
+            
+            // Format time based on TF
+            let timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            candles.unshift({ time: timeStr, open, high, low, close });
+            
+            current = close;
+            date.setMinutes(date.getMinutes() - (timeframe === 'M1' ? 1 : timeframe === 'M5' ? 5 : 60));
+        }
+    }
 
-function toggleFib() {
-  showFib = !showFib;
-  // find fib btn
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    if(b.innerText === 'Fibonacci') b.classList.toggle('active', showFib);
-  });
-  drawChart();
-}
+    function setTF(tf) {
+        timeframe = tf;
+        document.querySelectorAll('.controls .tool-btn').forEach(btn => {
+            if (btn.innerText === 'M1' || btn.innerText === 'M5' || btn.innerText === 'H1') {
+                btn.classList.toggle('active', btn.innerText === tf);
+            }
+        });
+        generateCandles();
+        drawChart();
+    }
 
-function drawChart() {
-  const width = canvas.clientWidth;
-  const height = canvas.clientHeight;
-  ctx.clearRect(0, 0, width, height);
+    function toggleFib() {
+        showFib = !showFib;
+        document.getElementById('fib-btn').classList.toggle('active', showFib);
+        drawChart();
+    }
 
-  ctx.strokeStyle = '#21262d';
-  ctx.lineWidth = 1;
+    function resizeCanvas() {
+        const container = document.getElementById('chart-container');
+        canvas.width = container.clientWidth * window.devicePixelRatio;
+        canvas.height = container.clientHeight * window.devicePixelRatio;
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+        drawChart();
+    }
 
-  // Grid
-  const gridSize = 50 * scale;
-  for (let x = offsetX % gridSize; x < width; x += gridSize) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
-  }
-  for (let y = 0; y < height; y += gridSize) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
-  }
+    window.addEventListener('resize', resizeCanvas);
 
-  const basePrice = height / 2;
-  const candleWidth = 15;
-  const gap = 10;
-  const step = (candleWidth + gap) * scale;
+    function drawChart() {
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        ctx.clearRect(0, 0, width, height);
 
-  // Draw simulated candles
-  for (let i = -10; i < (width / step) + 10; i++) {
-    const x = i * step + offsetX;
-    if (x + candleWidth < 0 || x > width) continue;
+        const candleWidth = 12 * scale;
+        const gap = 6 * scale;
+        const step = (candleWidth + gap) * scale;
 
-    const isBull = Math.sin(i) > 0;
-    const bodyHeight = 50 + Math.abs(Math.cos(i)) * 60;
-    const wickHeight = bodyHeight + 20 + Math.abs(Math.sin(i*2)) * 30;
-    const y = basePrice - bodyHeight / 2 + Math.sin(i*3) * 50;
+        // Calculate visible range of prices for scaling
+        let minPrice = Infinity;
+        let maxPrice = -Infinity;
+        candles.forEach(c => {
+            if (c.low < minPrice) minPrice = c.low;
+            if (c.high > maxPrice) maxPrice = c.high;
+        });
 
-    ctx.fillStyle = isBull ? '#3fb950' : '#f85149';
-    ctx.fillRect(x, y, candleWidth * scale, bodyHeight * scale);
+        // Add padding to min/max
+        const padding = (maxPrice - minPrice) * 0.1 || 1;
+        minPrice -= padding;
+        maxPrice += padding;
 
-    ctx.strokeStyle = isBull ? '#3fb950' : '#f85149';
-    ctx.beginPath();
-    ctx.moveTo(x + (candleWidth * scale)/2, y - wickHeight * scale / 2 * (isBull?0.5:1));
-    ctx.lineTo(x + (candleWidth * scale)/2, y + (bodyHeight * scale) + wickHeight * scale / 2 * (isBull?1:0.5));
-    ctx.stroke();
-  }
+        const priceRange = maxPrice - minPrice;
 
-  // Draw Fibonacci Levels
-  if (showFib) {
-    ctx.strokeStyle = '#d29922';
-    ctx.lineWidth = 1;
-    const fibLevels = [0, 0.236, 0.382, 0.5, 0.618, 1];
-    fibLevels.forEach(lvl => {
-      const y = height - (yOffsetForFib(lvl) * height);
-      ctx.beginPath();
-      ctx.setLineDash([5, 5]);
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = '#d29922';
-      ctx.fillText(`Fib ${lvl}`, 10, y - 5);
+        // Draw Grid
+        ctx.strokeStyle = '#21262d';
+        ctx.lineWidth = 1;
+
+        // Time grid
+        for (let i = 0; i < width; i += step * 2) {
+            let x = (width - ((candles.length * step + offsetX) % (step * 2))) + i;
+            ctx.beginPath();
+            ctx.moveTo(x % width, 0);
+            ctx.lineTo(x % width, height);
+            ctx.stroke();
+        }
+
+        // Price grid
+        for (let i = 0; i < 6; i++) {
+            let y = (height / 5) * i;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(width, y);
+            ctx.stroke();
+        }
+
+        // Update Price Scale
+        priceScale.innerHTML = '';
+        for (let i = 0; i < 6; i++) {
+            let price = maxPrice - (priceRange / 5) * i;
+            let div = document.createElement('div');
+            div.innerText = price.toFixed(2);
+            priceScale.appendChild(div);
+        }
+
+        // Draw Candles
+        candles.forEach((c, idx) => {
+            const x = width - 100 - (candles.length - 1 - idx) * step + offsetX;
+            if (x < -50 || x > width + 50) return;
+
+            const isBull = c.close >= c.open;
+            ctx.fillStyle = isBull ? '#3fb950' : '#f85149';
+            ctx.strokeStyle = isBull ? '#3fb950' : '#f85149';
+
+            const priceToY = (p) => height - ((p - minPrice) / priceRange) * height;
+
+            // Wick
+            ctx.lineWidth = 1 * scale;
+            ctx.beginPath();
+            ctx.moveTo(x, priceToY(c.high));
+            ctx.lineTo(x, priceToY(c.low));
+            ctx.stroke();
+
+            // Body
+            const openY = priceToY(c.open);
+            const closeY = priceToY(c.close);
+            const bodyTop = Math.min(openY, closeY);
+            const bodyHeight = Math.max(Math.abs(closeY - openY), 2);
+            ctx.fillRect(x - candleWidth / 2, bodyTop, candleWidth, bodyHeight);
+        });
+
+        // Draw Fibonacci Levels
+        if (showFib) {
+            const fibLevels = [0, 0.236, 0.382, 0.5, 0.618, 1];
+            fibLevels.forEach(lvl => {
+                const y = height - ((minPrice + priceRange * lvl) - minPrice) / priceRange * height;
+                ctx.strokeStyle = '#d29922';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#d29922';
+                ctx.font = '10px monospace';
+                ctx.fillText(`Fib ${lvl}`, 10, y - 5);
+            });
+        }
+    }
+
+    // Touch controls for panning
+    canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+            isDragging = true;
+            startX = e.touches[0].clientX;
+            startOffset = offsetX;
+        } else if (e.touches.length === 2) {
+            initialPinchDist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+        }
     });
-  }
-}
 
-function yOffsetForFib(lvl) {
-  return 0.2 + lvl * 0.6;
-}
+    canvas.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches.length === 1) {
+            const dx = e.touches[0].clientX - startX;
+            offsetX = startOffset + dx;
+            // Prevent scrolling too far right
+            if (offsetX > 200) offsetX = 200;
+            drawChart();
+        } else if (e.touches.length === 2 && initialPinchDist > 0) {
+            const dist = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+            );
+            const zoomFactor = dist / initialPinchDist;
+            scale = Math.min(Math.max(0.5, scale * (zoomFactor * 0.05)), 3);
+            drawChart();
+        }
+    });
 
-// Touch controls for panning
-canvas.addEventListener('touchstart', (e) => {
-  if (e.touches.length === 1) {
-    isDragging = true;
-    startX = e.touches[0].clientX;
-    startOffset = offsetX;
-  }
-});
+    canvas.addEventListener('touchend', (e) => {
+        if (e.touches.length < 2) isDragging = false;
+        if (e.touches.length < 2) initialPinchDist = 0;
+    });
 
-canvas.addEventListener('touchmove', (e) => {
-  if (isDragging && e.touches.length === 1) {
-    const dx = e.touches[0].clientX - startX;
-    offsetX = startOffset + dx;
-    drawChart();
-  }
-});
+    function loadNews() {
+        const newsList = document.getElementById('news-content');
+        const highImpactNews = [
+            { title: 'Non-Farm Payrolls (NFP) สหรัฐฯ', impact: 'impact-high', time: '19:30 น.' },
+            { title: 'FOMC มีมติคงอัตราดอกเบี้ย พร้อมส่งสัญญาณนโยบายการเงิน', impact: 'impact-high', time: '01:00 น.' },
+            { title: 'ดัชนี CPI สหรัฐฯ ต่ำกว่าคาด หนุนราคาทองคำ', impact: 'impact-medium', time: '19:30 น.' },
+            { title: 'ยอดค้าปลีกสหรัฐฯ ออกมาดีกว่าที่คาด', impact: 'impact-medium', time: '20:30 น.' },
+            { title: 'ดัชนีความเชื่อมั่นผู้บริโภค', impact: 'impact-low', time: '22:00 น.' }
+        ];
 
-canvas.addEventListener('touchend', () => {
-  isDragging = false;
-});
-
-// Pinch to zoom
-let initialPinchDist = 0;
-canvas.addEventListener('touchmove', (e) => {
-  if (e.touches.length === 2) {
-    const dist = Math.hypot(
-      e.touches[0].clientX - e.touches[1].clientX,
-      e.touches[0].clientY - e.touches[1].clientY
-    );
-    if (initialPinchDist > 0) {
-      const zoomFactor = dist / initialPinchDist;
-      scale = Math.min(Math.max(0.5, scale * zoomFactor), 3);
-      drawChart();
+        newsList.innerHTML = highImpactNews.map(n => `
+            <div class="news-item ${n.impact}">
+                <div class="news-title">${n.title}</div>
+                <div class="news-meta">เวลา: ${n.time}</div>
+            </div>
+        `).join('');
     }
-    initialPinchDist = dist;
-  }
-});
 
-canvas.addEventListener('touchend', (e) => {
-  if (e.touches.length < 2) initialPinchDist = 0;
-});
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
 
-function loadNews() {
-  const newsList = document.getElementById('news-container');
-  const highImpactNews = [
-    { title: 'Non-Farm Payrolls (NFP) สหรัฐฯ ออกมาสูงกว่าคาด ทองคำร่วงทดสอบแนวรับ', time: '19:30 น.', impact: 'high', detail: 'ตัวเลขการจ้างงานนอกภาคเกษตรเพิ่มขึ้น 250k ส่งผลให้ดอลลาร์แข็งค่า กดดันราคาทองคำในระยะสั้น' },
-    { title: 'FOMC มีมติคงอัตราดอกเบี้ย พร้อมส่งสัญญาณ Hawkish', time: '01:00 น.', impact: 'high', detail: 'ประธานเฟดย้ำความจำเป็นในการคงดอกเบี้ยระดับสูงเพื่อคุมเงินเฟ้อ ตลาดจับตาถ้อยแถลงเพิ่มเติม' },
-    { title: 'ดัชนี CPI สหรัฐฯ ต่ำกว่าคาด หนุนทองคำดีดตัวทะลุแนวต้านสำคัญ', time: '20:30 น.', impact: 'high', detail: 'เงินเฟ้อพื้นฐานชะลอตัวลง เพิ่มโอกาสการปรับลดดอกเบี้ยของเฟดในรอบถัดไป' }
-  ];
+        event.target.classList.add('active');
+        document.getElementById(`${tabId}-content`).classList.add('active');
 
-  newsList.innerHTML = highImpactNews.map(n => `
-    <div class="news-item border-left impact-${n.impact}">
-      <div class="news-title">${n.title}</div>
-      <div class="news-meta">เวลา: ${n.time} | ผลกระทบ: ${n.impact.toUpperCase()}</div>
-      <div style="margin-top: 8px; font-size: 0.95rem; color: #c9d1d9;">${n.detail}</div>
-    </div>
-  `).join('');
-}
-
-function switchTab(tabId) {
-  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  document.getElementById(`${tabId}-container`).classList.add('active');
-  
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    if(b.innerText === 'กราฟ' || b.innerText === 'ข่าวสาร') {
-      b.classList.toggle('active', (tabId==='chart' && b.innerText==='กราฟ') || (tabId==='news' && b.innerText==='ข่าวสาร'));
+        if (tabId === 'news') loadNews();
     }
-  });
-  
-  if(tabId === 'news') loadNews();
-}
 
-resizeCanvas();
+    // Initialize
+    generateCandles();
+    resizeCanvas();
 </script>
 </body>
 </html>
