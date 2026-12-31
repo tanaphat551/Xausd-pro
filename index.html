@@ -2,43 +2,39 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>XAUUSD Pro Terminal</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { background-color: #131722; color: #d1d4dc; font-family: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, sans-serif; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: #131722; color: #d1d4dc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
         
         /* Top Navigation */
-        header { background-color: #1e222d; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid #2a2e39; }
+        header { background-color: #1e222d; padding: 10px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2a2e39; }
         .tabs { display: flex; gap: 4px; }
-        .tab-btn { background: transparent; border: none; color: #787b86; padding: 6px 12px; font-weight: 600; cursor: pointer; border-radius: 4px; font-size: 13px; }
-        .tab-btn.active { color: #2962ff; background: rgba(41, 98, 255, 0.12); }
-        .brand { font-weight: 700; color: #f0b90b; font-size: 15px; letter-spacing: 0.5px; }
+        .tab-btn { background: transparent; border: none; color: #787b86; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 4px; }
+        .tab-btn.active { color: #2962ff; background-color: rgba(41, 98, 255, 0.12); }
+        .brand { font-weight: 700; color: #ff9800; font-size: 16px; }
 
         /* Main Content Area */
-        .content-area { flex: 1; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-        .tab-content { display: none; height: 100%; width: 100%; }
-        .tab-content.active { display: flex; flex-direction: column; }
+        .content-area { flex: 1; display: flex; position: relative; overflow: hidden; }
+        .tab-content { display: none; height: 100%; width: 100%; position: absolute; }
+        .tab-content.active { display: block; }
 
         /* Chart Toolbar */
-        .controls { position: absolute; top: 12px; left: 12px; z-index: 10; display: flex; gap: 6px; background: rgba(30, 34, 45, 0.85); padding: 6px; border-radius: 6px; backdrop-filter: blur(4px); border: 1px solid #2a2e39; }
-        .tool-btn { background: #2a2e39; border: none; color: #d1d4dc; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: 500; cursor: pointer; }
-        .tool-btn.active { background: #2962ff; color: #ffffff; }
+        .chart-toolbar { position: absolute; top: 10px; left: 10px; z-index: 10; display: flex; gap: 6px; background: rgba(30, 34, 45, 0.85); padding: 5px; border-radius: 6px; border: 1px solid #2a2e39; }
+        .tool-btn { background: transparent; border: 1px solid transparent; color: #d1d4dc; padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+        .tool-btn.active { background-color: #2962ff; color: #fff; }
 
         /* Chart Canvas Container */
-        .chart-container { flex: 1; position: relative; width: 100%; height: 100%; cursor: grab; }
-        .chart-container:active { cursor: grabbing; }
-        canvas { display: block; width: 100%; height: 100%; }
+        #chart-container { width: 100%; height: 100%; position: relative; cursor: grab; user-select: none; }
+        #chart-container:active { cursor: grabbing; }
+        canvas { display: block; position: absolute; top: 0; left: 0; }
+        #priceScale { width: 60px; right: 0; background-color: #1e222d; border-left: 1px solid #2a2e39; z-index: 5; }
 
-        /* Price Scale on Right */
-        .price-scale { position: absolute; right: 0; top: 0; bottom: 0; width: 60px; background: #131722; border-left: 1px solid #2a2e39; display: flex; align-items: center; justify-content: center; font-family: monospace; font-size: 11px; color: #787b86; pointer-events: none; }
-
-        /* News Link Styling */
-        .news-container { padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; background: #131722; gap: 16px; text-align: center; }
-        .news-card { background: #1e222d; padding: 24px; border-radius: 8px; border: 1px solid #2a2e39; max-width: 400px; width: 100%; }
-        .news-title { font-weight: 600; color: #ffffff; margin-bottom: 8px; font-size: 16px; }
-        .news-desc { color: #787b86; font-size: 13px; margin-bottom: 20px; }
-        .ff-btn { display: inline-block; background-color: #2962ff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 600; font-size: 14px; }
+        /* Forex Factory Section */
+        #news-tab { padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; }
+        .news-desc { margin-bottom: 20px; color: #9598a1; max-width: 400px; line-height: 1.5; }
+        .news-btn { background-color: #089981; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -54,187 +50,152 @@
     <div class="content-area">
         <!-- Chart Tab -->
         <div id="chart-tab" class="tab-content active">
-            <div class="controls">
-                <button class="tool-btn active" onclick="setTimeframe('M1')">M1</button>
-                <button class="tool-btn" onclick="setTimeframe('M5')">M5</button>
-                <button class="tool-btn" onclick="setTimeframe('H1')">H1</button>
-                <button class="tool-btn" onclick="toggleFib(this)" id="fib-btn">Fibonacci</button>
+            <div class="chart-toolbar">
+                <button class="tool-btn active" id="tf-m1" onclick="setTimeframe('m1')">M1</button>
+                <button class="tool-btn" id="tf-m5" onclick="setTimeframe('m5')">M5</button>
+                <button class="tool-btn" id="tf-h1" onclick="setTimeframe('h1')">H1</button>
+                <button class="tool-btn" id="tool-fib" onclick="toggleFib()">Fibonacci</button>
             </div>
-            <div class="chart-container" id="chartContainer">
+            <div id="chart-container">
                 <canvas id="chartCanvas"></canvas>
-                <div class="price-scale" id="priceScale"></div>
+                <canvas id="priceScale"></canvas>
             </div>
         </div>
 
         <!-- News Tab -->
         <div id="news-tab" class="tab-content">
-            <div class="news-container">
-                <div class="news-card">
-                    <div class="news-title">ปฏิทินเศรษฐกิจจริง (Forex Factory)</div>
-                    <div class="news-desc">ติดตามข่าวสารและผลกระทบของตัวเลขเศรษฐกิจแบบเรียลไทม์จากแหล่งข้อมูลระดับโลก</div>
-                    <a href="https://www.forexfactory.com/calendar" target="_blank" class="ff-btn">เปิดปฏิทิน Forex Factory</a>
-                </div>
-            </div>
+            <div class="news-desc">ปฏิทินเศรษฐกิจ (Forex Factory) ติดตามข่าวสารและผลกระทบของตัวเลขเศรษฐกิจแบบเรียลไทม์จากแหล่งข้อมูลระดับโลก</div>
+            <a href="https://www.forexfactory.com/calendar" target="_blank" class="news-btn">เปิดปฏิทิน Forex Factory</a>
         </div>
     </div>
 
     <script>
+        // DOM Elements
+        const container = document.getElementById('chart-container');
         const canvas = document.getElementById('chartCanvas');
+        const priceScale = document.getElementById('priceScale');
         const ctx = canvas.getContext('2d');
-        const priceScaleEl = document.getElementById('priceScale');
-        const container = document.getElementById('chartContainer');
-        
+        const scaleCtx = priceScale.getContext('2d');
+
+        // State variables
         let candles = [];
-        let currentPrice = 3600.50;
-        let volatility = 0.8;
-        let showFib = false;
-        let currentTF = 'M1';
-        
-        // Pan & Scroll State
-        let offset = 0;
+        let timeframe = 'm1';
+        let isFibActive = false;
         let isDragging = false;
         let startX = 0;
+        let offset = 0;
+        let priceOffset = 0;
+        let priceScaleFactor = 1;
+        let smapoints = [];
+        let fibLevels = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
 
-        function resize() {
-            canvas.width = container.clientWidth;
-            canvas.height = container.clientHeight;
-            drawChart();
-        }
-        window.addEventListener('resize', resize);
+        // Configuration
+        const candleWidth = 14;
+        const spacing = 4;
+        const basePrice = 3600.50;
+        const baseVolatility = { m1: 0.8, m5: 2.5, h1: 6.0 };
 
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            
-            if (tabName === 'chart') {
-                document.querySelector('button[onclick="switchTab(\'chart\')"]').classList.add('active');
-                document.getElementById('chart-tab').classList.add('active');
-                drawChart();
-            } else {
-                document.querySelector('button[onclick="switchTab(\'news\')"]').classList.add('active');
-                document.getElementById('news-tab').classList.add('active');
-            }
-        }
-
-        function setTimeframe(tf) {
-            document.querySelectorAll('.tool-btn:not(#fib-btn)').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-            currentTF = tf;
-            offset = 0;
-            if (tf === 'M1') volatility = 0.5;
-            else if (tf === 'M5') volatility = 1.2;
-            else if (tf === 'H1') volatility = 2.5;
-            generateData();
-        }
-
-        function toggleFib(btn) {
-            showFib = !showFib;
-            btn.classList.toggle('active', showFib);
-            drawChart();
-        }
-
+        // Generate Historical & Live Simulation Data
         function generateData() {
             candles = [];
-            let price = currentPrice - 30;
-            const count = 200;
-            for (let i = 0; i < count; i++) {
-                const open = price;
-                const close = open + (Math.random() - 0.48) * volatility;
-                const high = Math.max(open, close) + Math.random() * volatility * 0.5;
-                const low = Math.min(open, close) - Math.random() * volatility * 0.5;
+            smapoints = [];
+            let price = basePrice;
+            const volatility = baseVolatility[timeframe];
+            // Ensure offset starts at 0 so the rightmost (newest) candle is pinned to the right edge
+            offset = 0;
+            
+            for (let i = 0; i < 200; i++) {
+                let delta = (Math.random() - 0.48) * volatility;
+                let open = price;
+                let close = price + delta;
+                let high = Math.max(open, close) + Math.random() * volatility * 0.5;
+                let low = Math.min(open, close) - Math.random() * volatility * 0.5;
+                
+                candles.push({ time: i, open, high, low, close });
                 price = close;
-                candles.push({ open, high, low, close });
+            }
+            calculateSMA(14);
+        }
+
+        function calculateSMA(period) {
+            smapoints = [];
+            for (let i = 0; i < candles.length; i++) {
+                if (i < period - 1) {
+                    smapoints.push(null);
+                    continue;
+                }
+                let sum = 0;
+                for (let j = 0; j < period; j++) {
+                    sum += candles[i - j].close;
+                }
+                smapoints.push(sum / period);
             }
         }
 
-        function priceToY(price, min, max, height) {
-            return height - ((price - min) / (max - min || 1)) * (height - 40) - 20;
+        // Resize Canvas to fit container
+        function resize() {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            canvas.width = width;
+            canvas.height = height;
+            priceScale.width = 60;
+            priceScale.height = height;
+            drawChart();
         }
 
+        // Price to Y coordinate conversion
+        function priceToY(price, minPrice, maxPrice, height) {
+            let padding = 40;
+            return height - padding - (price - minPrice) / (maxPrice - minPrice || 1) * (height - 2 * padding);
+        }
+
+        // Draw Chart
         function drawChart() {
-            if (document.getElementById('chart-tab').style.display === 'none' && !document.getElementById('chart-tab').classList.contains('active')) return;
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // Draw Grid
-            ctx.strokeStyle = '#2a2e39';
-            ctx.lineWidth = 1;
-            for (let x = 0; x < canvas.width; x += 50) {
-                ctx.beginPath();ctx.moveTo(x, 0);ctx.lineTo(x, canvas.height);ctx.stroke();
-            }
-            for (let y = 0; y < canvas.height; y += 40) {
-                ctx.beginPath();ctx.moveTo(0, y);ctx.lineTo(canvas.width, y);ctx.stroke();
-            }
+            const width = canvas.width;
+            const height = canvas.height;
+            ctx.clearRect(0, 0, width, height);
 
             if (candles.length === 0) return;
 
-            const visibleCandles = 40;
-            const candleWidth = 14;
-            const spacing = 4;
-            const step = candleWidth + spacing;
-            
-            // Limit pan offset
+            // Visible Candles Calculation
+            const visibleCandles = Math.floor(width / (candleWidth + spacing));
             const maxOffset = Math.max(0, candles.length - visibleCandles);
             offset = Math.max(0, Math.min(offset, maxOffset));
 
-            const startIdx = Math.floor(offset);
-            const endIdx = Math.min(candles.length, startIdx + visibleCandles + 1);
+            const maxIdx = candles.length - 1 - Math.floor(offset);
+            const startIdx = Math.max(0, maxIdx - visibleCandles);
+            const endIdx = maxIdx;
 
+            // Find min/max price for scaling
             let minPrice = Infinity;
             let maxPrice = -Infinity;
-            for (let i = startIdx; i < endIdx; i++) {
+            for (let i = startIdx; i <= endIdx; i++) {
                 if (candles[i].low < minPrice) minPrice = candles[i].low;
                 if (candles[i].high > maxPrice) maxPrice = candles[i].high;
             }
+            // Add padding to price range
+            let range = maxPrice - minPrice;
+            minPrice -= range * 0.1;
+            maxPrice += range * 0.1;
 
-            // Calculate SMA (14 periods)
-            const smaPeriod = 14;
-            const smaPoints = [];
-            for (let i = 0; i < candles.length; i++) {
-                if (i >= smaPeriod - 1) {
-                    let sum = 0;
-                    for (let j = 0; j < smaPeriod; j++) {
-                        sum += candles[i - j].close;
-                    }
-                    smaPoints.push(sum / smaPeriod);
-                } else {
-                    smaPoints.push(null);
-                }
-            }
+            drawGrid(width, height);
 
-            // Draw Candles
-            for (let i = startIdx; i < endIdx; i++) {
-                const c = candles[i];
-                const indexInView = i - offset;
-                const x = indexInView * step + 20;
-                
-                const openY = priceToY(c.open, minPrice, maxPrice, canvas.height);
-                const closeY = priceToY(c.close, minPrice, maxPrice, canvas.height);
-                const highY = priceToY(c.high, minPrice, maxPrice, canvas.height);
-                const lowY = priceToY(c.low, minPrice, maxPrice, canvas.height);
-
-                ctx.strokeStyle = c.close >= c.open ? '#089981' : '#f23645';
-                ctx.fillStyle = c.close >= c.open ? '#089981' : '#f23645';
-
-                // Wick
-                ctx.beginPath();ctx.moveTo(x + candleWidth/2, highY);ctx.lineTo(x + candleWidth/2, lowY);ctx.stroke();
-
-                // Body
-                const bodyTop = Math.min(openY, closeY);
-                const bodyHeight = Math.max(Math.abs(closeY - openY), 1);
-                ctx.fillRect(x, bodyTop, candleWidth, bodyHeight);
-            }
-
-            // Draw SMA Line
+            // Draw SMA 14
             ctx.beginPath();
             ctx.strokeStyle = '#e91e63';
             ctx.lineWidth = 2;
             let first = true;
-            for (let i = startIdx; i < endIdx; i++) {
-                if (smaPoints[i] === null) continue;
-                const indexInView = i - offset;
-                const x = indexInView * step + 20 + candleWidth / 2;
-                const y = priceToY(smaPoints[i], minPrice, maxPrice, canvas.height);
+
+            const step = candleWidth + spacing;
+            const rightPadding = 40; // Pin to right side
+
+            for (let i = startIdx; i <= endIdx; i++) {
+                if (smapoints[i] === null) continue;
+                let xInView = endIdx - i;
+                let x = width - rightPadding - (xInView * step) - (candleWidth / 2);
+                let y = priceToY(smapoints[i], minPrice, maxPrice, height);
+                
                 if (first) {
                     ctx.moveTo(x, y);
                     first = false;
@@ -244,81 +205,188 @@
             }
             ctx.stroke();
 
+            // Draw Candles
+            for (let i = startIdx; i <= endIdx; i++) {
+                let c = candles[i];
+                let xInView = endIdx - i;
+                let x = width - rightPadding - (xInView * step);
+
+                let isBullish = c.close >= c.open;
+                ctx.fillStyle = isBullish ? '#26a69a' : '#ef5350';
+                ctx.strokeStyle = isBullish ? '#26a69a' : '#ef5350';
+
+                // Wick
+                ctx.beginPath();
+                ctx.moveTo(x + candleWidth / 2, priceToY(c.high, minPrice, maxPrice, height));
+                ctx.lineTo(x + candleWidth / 2, priceToY(c.low, minPrice, maxPrice, height));
+                ctx.stroke();
+
+                // Body
+                let openY = priceToY(c.open, minPrice, maxPrice, height);
+                let closeY = priceToY(c.close, minPrice, maxPrice, height);
+                let bodyY = Math.min(openY, closeY);
+                let bodyH = Math.max(1, Math.abs(closeY - openY));
+                ctx.fillRect(x, bodyY, candleWidth, bodyH);
+            }
+
             // Draw Fibonacci
-            if (showFib) {
-                ctx.strokeStyle = '#ff9800';
-                ctx.setLineDash([5, 5]);
-                const fibLevels = [0, 0.382, 0.5, 0.618, 1];
-                fibLevels.forEach(lvl => {
-                    const y = priceToY(minPrice + (maxPrice - minPrice) * lvl, minPrice, maxPrice, canvas.height);
-                    ctx.beginPath();ctx.moveTo(0, y);ctx.lineTo(canvas.width, y);ctx.stroke();
-                });
-                ctx.setLineDash([]);
+            if (isFibActive) {
+                drawFibonacci(startIdx, endIdx, minPrice, maxPrice, width, height);
             }
 
-            // Real-time price tag (on the latest candle)
-            const latestCandle = candles[candles.length - 1];
-            const latestX = (candles.length - 1 - offset) * step + 20;
-            if (latestX >= 0 && latestX < canvas.width) {
-                const latestY = priceToY(latestCandle.close, minPrice, maxPrice, canvas.height);
-                ctx.fillStyle = '#2962ff';
-                ctx.fillRect(canvas.width - 60, latestY - 10, 60, 20);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = '11px monospace';
-                ctx.fillText(latestCandle.close.toFixed(2), canvas.width - 55, latestY + 3);
+            drawPriceScale(minPrice, maxPrice, height);
+        }
+
+        // Background Grid
+        function drawGrid(w, h) {
+            scaleCtx.clearRect(0, 0, priceScale.width, priceScale.height);
+            ctx.strokeStyle = '#2a2e39';
+            ctx.lineWidth = 1;
+
+            // Vertical lines
+            for (let x = w; x > 0; x -= 50) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, h);
+                ctx.stroke();
             }
 
-            // Update Price Scale
-            priceScaleEl.innerHTML = '';
-            for (let i = 0; i <= 5; i++) {
-                const val = maxPrice - (maxPrice - minPrice) * (i / 5);
-                const y = (canvas.height / 5) * i;
-                const div = document.createElement('div');
-                div.style.position = 'absolute';
-                div.style.top = (y - 7) + 'px';
-                div.style.right = '8px';
-                div.innerText = val.toFixed(2);
-                priceScaleEl.appendChild(div);
+            // Horizontal lines
+            for (let y = 0; y < h; y += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
             }
         }
 
-        // Pan Controls (Mouse & Touch)
-        container.addEventListener('mousedown', (e) => { isDragging = true; startX = e.clientX; });
-        window.addEventListener('mouseup', () => isDragging = false);
+        // Draw Price Axis
+        function drawPriceScale(minPrice, maxPrice, height) {
+            scaleCtx.fillStyle = '#1e222d';
+            scaleCtx.fillRect(0, 0, priceScale.width, height);
+            scaleCtx.fillStyle = '#787b86';
+            scaleCtx.font = '10px Roboto, sans-serif';
+
+            for (let y = 0; y < height; y += 40) {
+                let price = maxPrice - (y / height) * (maxPrice - minPrice);
+                scaleCtx.fillText(price.toFixed(2), 8, y + 5);
+            }
+        }
+
+        // Fib Drawing
+        function drawFibonacci(startIdx, endIdx, minPrice, maxPrice, width, height) {
+            // Anchor Fib from start of visible range to end
+            let highIdx = maxPrice == candles[startIdx].high ? startIdx : endIdx; // simplified anchor
+            let lowIdx = minPrice == candles[startIdx].low ? startIdx : endIdx; 
+            
+            let anchorHighPrice = candles[highIdx]?.high || maxPrice;
+            let anchorLowPrice = candles[lowIdx]?.low || minPrice;
+
+            ctx.strokeStyle = '#ff9800';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1;
+            ctx.font = '10px Roboto, sans-serif';
+
+            fibLevels.forEach(level => {
+                let p = anchorHighPrice - level * (anchorHighPrice - anchorLowPrice);
+                let y = priceToY(p, minPrice, maxPrice, height);
+
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#ff9800';
+                ctx.fillText(`Fib ${level}`, 10, y - 5);
+            });
+
+            ctx.setLineDash([]);
+        }
+
+        // Navigation Controls (Mouse/Touch Drag)
+        container.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+        });
+
         window.addEventListener('mousemove', (e) => {
             if (!isDragging) return;
             const dx = startX - e.clientX;
-            offset += dx / 18;
+            offset += dx / 18; // Sensitivity
             startX = e.clientX;
             drawChart();
         });
 
-        container.addEventListener('touchstart', (e) => { isDragging = true; startX = e.touches[0].clientX; });
-        window.addEventListener('touchend', () => isDragging = false);
+        window.addEventListener('mouseup', () => { isDragging = false; });
+
+        // Touch support
+        container.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDragging = true;
+                startX = e.touches[0].clientX;
+            }
+        });
+
         window.addEventListener('touchmove', (e) => {
-            if (!isDragging) return;
+            if (!isDragging || e.touches.length !== 1) return;
             const dx = startX - e.touches[0].clientX;
-            offset += dx / 18;
+            offset += dx / 14;
             startX = e.touches[0].clientX;
             drawChart();
         });
 
-        // Live Market Simulation
-        setInterval(() => {
-            if (candles.length > 0) {
-                const last = candles[candles.length - 1];
-                const delta = (Math.random() - 0.5) * volatility;
-                last.close += delta;
-                last.high = Math.max(last.high, last.close);
-                last.low = Math.min(last.low, last.close);
-                currentPrice = last.close;
-                drawChart();
-            }
-        }, 1000);
+        window.addEventListener('touchend', () => { isDragging = false; });
 
-        // Initial Setup
+        // Live updating simulation
+        setInterval(() => {
+            if (candles.length === 0) return;
+            
+            const last = candles[candles.length - 1];
+            const volatility = baseVolatility[timeframe];
+            let delta = (Math.random() - 0.48) * volatility;
+            
+            last.close += delta;
+            if (last.close > last.high) last.high = last.close;
+            if (last.close < last.low) last.low = last.close;
+
+            calculateSMA(14);
+            drawChart();
+        }, 1000); // Updates every second
+
+        // Tabs & UI Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            if (tabId === 'chart') {
+                document.querySelector('[onclick="switchTab(\'chart\')"]').classList.add('active');
+                document.getElementById('chart-tab').classList.add('active');
+                resize();
+            } else {
+                document.querySelector('[onclick="switchTab(\'news\')"]').classList.add('active');
+                document.getElementById('news-tab').classList.add('active');
+            }
+        }
+
+        function setTimeframe(tf) {
+            timeframe = tf;
+            document.querySelectorAll('.tool-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`tf-${tf}`).classList.add('active');
+            generateData();
+            drawChart();
+        }
+
+        function toggleFib() {
+            isFibActive = !isFibActive;
+            document.getElementById('tool-fib').classList.toggle('active', isFibActive);
+            drawChart();
+        }
+
+        // Init
+        window.addEventListener('resize', resize);
         generateData();
         resize();
+
     </script>
 </body>
 </html>
