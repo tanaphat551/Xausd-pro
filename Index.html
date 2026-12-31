@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XAUUSD Pro Terminal</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        body { background-color: #0d1117; color: #f0f6fc; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; border-bottom: 1px solid #30363d; background: #161b22; }
+        .tabs { display: flex; gap: 5px; }
+        .tab-btn { background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 6px 12px; cursor: pointer; border-radius: 4px; font-weight: bold; }
+        .tab-btn.active { background: #d29922; color: #0d1117; border-color: #d29922; }
+        .content-area { flex: 1; overflow: hidden; position: relative; }
+        .tab-content { display: none; height: 100%; width: 100%; }
+        .tab-content.active { display: block; }
+        #chart-container { width: 100%; height: 100%; background: #0d1117; position: relative; }
+        .controls { position: absolute; top: 10px; left: 10px; display: flex; gap: 5px; z-index: 10; }
+        .tool-btn { background: rgba(33, 38, 45, 0.8); border: 1px solid #30363d; color: #f0f6fc; padding: 5px 10px; cursor: pointer; border-radius: 3px; font-size: 12px; }
+        .tool-btn.active { border-color: #d29922; color: #d29922; }
+        .news-container { padding: 15px; overflow-y: auto; height: 100%; }
+        .news-item { background: #161b22; border: 1px solid #30363d; padding: 12px; border-radius: 6px; margin-bottom: 10px; border-left: 4px solid #da3633; }
+        .news-title { font-weight: bold; margin-bottom: 4px; display: block; font-size: 15px; }
+        .news-meta { font-size: 0.8rem; color: #8b949e; }
+        .impact-high { border-left-color: #da3633; }
+        .impact-medium { border-left-color: #d29922; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div>XAUUSD PRO</div>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('chart')">กราฟ</button>
+        <button class="tab-btn" onclick="switchTab('news')">ข่าวสาร</button>
+    </div>
+</header>
+
+<div class="content-area">
+    <div class="tab-content active" id="chart-view">
+        <div class="controls">
+            <button class="tool-btn active" onclick="setTF('M1', this)">M1</button>
+            <button class="tool-btn" onclick="setTF('M5', this)">M5</button>
+            <button class="tool-btn" onclick="setTF('H1', this)">H1</button>
+            <button class="tool-btn" onclick="toggleFib(this)">Fibonacci</button>
+        </div>
+        <canvas id="chart-container"></canvas>
+    </div>
+
+    <div class="tab-content" id="news-view">
+        <div class="news-container" id="news-list"></div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        if(tabName === 'chart') {
+            document.querySelector('.tabs button:nth-child(1)').classList.add('active');
+            document.getElementById('chart-view').classList.add('active');
+        } else {
+            document.querySelector('.tabs button:nth-child(2)').classList.add('active');
+            document.getElementById('news-view').classList.add('active');
+            loadNews();
+        }
+    }
+
+    const canvas = document.getElementById('chart-container');
+    const ctx = canvas.getContext('2d');
+    let showFib = false;
+    let currentTF = 'M5';
+
+    function resizeCanvas() {
+        canvas.width = canvas.parentElement.clientWidth;
+        canvas.height = canvas.parentElement.clientHeight;
+        drawChart();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    function drawChart() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.strokeStyle = '#21262d';
+        ctx.lineWidth = 1;
+        for(let i = 0; i < canvas.width; i += 50) {
+            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, canvas.height); ctx.stroke();
+        }
+        for(let j = 0; j < canvas.height; j += 40) {
+            ctx.beginPath(); ctx.moveTo(0, j); ctx.lineTo(canvas.width, j); ctx.stroke();
+        }
+
+        const candleWidth = 15;
+        const gap = 10;
+        let x = 30;
+        let basePrice = canvas.height / 2;
+
+        for(let i = 0; i < 20; i++) {
+            let isBull = Math.random() > 0.4;
+            let bodyHeight = Math.random() * 80 + 20;
+            let wickHeight = bodyHeight + (Math.random() * 30 + 5);
+            let y = isBull ? basePrice - bodyHeight/2 : basePrice;
+
+            ctx.fillStyle = isBull ? '#3fb950' : '#f85149';
+            ctx.fillRect(x, y, candleWidth, bodyHeight);
+
+            ctx.strokeStyle = isBull ? '#3fb950' : '#f85149';
+            ctx.beginPath();
+            ctx.moveTo(x + candleWidth/2, basePrice - wickHeight/2);
+            ctx.lineTo(x + candleWidth/2, basePrice + wickHeight/2);
+            ctx.stroke();
+
+            basePrice += (Math.random() - 0.48) * 30;
+            x += candleWidth + gap;
+        }
+
+        if (showFib) {
+            ctx.strokeStyle = '#d29922';
+            ctx.setLineDash([5, 5]);
+            let fibLevels = [0.2, 0.5, 0.8];
+            fibLevels.forEach(level => {
+                let y = canvas.height * level;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#d29922';
+                ctx.fillText('Fib ' + (level * 100) + '%', 10, y - 5);
+            });
+            ctx.setLineDash([]);
+        }
+    }
+
+    function setTF(tf, btn) {
+        currentTF = tf;
+        document.querySelectorAll('.tool-btn').forEach(b => {
+            if(!b.innerText.includes('Fib')) b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        drawChart();
+    }
+
+    function toggleFib(btn) {
+        showFib = !showFib;
+        btn.classList.toggle('active');
+        drawChart();
+    }
+
+    function loadNews() {
+        const newsList = document.getElementById('news-list');
+        const highImpactNews = [
+            {
+                title: 'Non-Farm Payrolls (NFP) สหรัฐฯ ออกมาสูงกว่าคาด ทองคำร่วงทดสอบแนวรับ',
+                time: '19:30 น.',
+                impact: 'high',
+                detail: 'ตัวเลขการจ้างงานนอกภาคเกษตรเพิ่มขึ้น 250k ส่งผลให้ดอลลาร์แข็งค่า กดดันราคาทองคำในระยะสั้น'
+            },
+            {
+                title: 'FOMC มีมติคงอัตราดอกเบี้ย พร้อมส่งสัญญาณ Hawkish',
+                time: '01:00 น.',
+                impact: 'high',
+                detail: 'ประธานเฟดย้ำความจำเป็นในการคงดอกเบี้ยระดับสูงเพื่อคุมเงินเฟ้อ ตลาดจับตาถ้อยแถลงเพิ่มเติม'
+            },
+            {
+                title: 'ดัชนี CPI สหรัฐฯ ต่ำกว่าคาด หนุนทองคำดีดตัวทะลุแนวต้านสำคัญ',
+                time: '20:30 น.',
+                impact: 'high',
+                detail: 'เงินเฟ้อพื้นฐานชะลอตัวลง เพิ่มโอกาสการปรับลดดอกเบี้ยของเฟดในรอบถัดไป'
+            }
+        ];
+
+        newsList.innerHTML = highImpactNews.map(item => `
+            <div class="news-item impact-${item.impact}">
+                <span class="news-title">${item.title}</span>
+                <div class="news-meta">เวลา: ${item.time} | ผลกระทบ: ${item.impact.toUpperCase()}</div>
+                <div style="margin-top: 5px; font-size: 0.9rem; color: #8b949e;">${item.detail}</div>
+            </div>
+        `).join('');
+    }
+
+    resizeCanvas();
+    drawChart();
+</script>
+
+</body>
+</html>
